@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>commonpaw.PawIsland</string>
+    <key>CFBundleName</key><string>Paw Island</string>
+    <key>CFBundleDisplayName</key><string>Paw Island</string>
+    <key>CFBundleExecutable</key><string>PawIsland</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>Paw Island shows your next events and a Join button. They stay on this Mac.</string>
+    <key>NSCalendarsUsageDescription</key><string>Paw Island shows your next events. They stay on this Mac.</string>
+    <key>NSCameraUsageDescription</key><string>The Mirror tab shows your camera while it is open. Nothing is recorded.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>Paw Island shows your connected Bluetooth devices and their batteries.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>Paw Island shows the progress of files arriving in Downloads.</string>
+    <key>NSDesktopFolderUsageDescription</key><string>Needed to work with files you put on the Shelf.</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>Needed to work with files you put on the Shelf.</string>
+</dict>
+</plist>
