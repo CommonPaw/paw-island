@@ -20,5 +20,11 @@
     <key>NSDownloadsFolderUsageDescription</key><string>Paw Island shows the progress of files arriving in Downloads.</string>
     <key>NSDesktopFolderUsageDescription</key><string>Needed to work with files you put on the Shelf.</string>
     <key>NSDocumentsFolderUsageDescription</key><string>Needed to work with files you put on the Shelf.</string>
+    <!-- Freed memory goes back to the Mac instead of being kept for later. -->
+    <key>LSEnvironment</key>
+    <dict>
+        <key>MallocSpaceEfficient</key>
+        <string>1</string>
+    </dict>
 </dict>
 </plist>

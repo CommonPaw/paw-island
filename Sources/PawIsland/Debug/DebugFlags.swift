@@ -201,6 +201,7 @@ enum DebugFlags {
                 log("after setContentSize 300x100 \(window.frame)")
                 window.setFrame(from: "10 10 500 200 0 0 1470 923 ")
                 log("after restoring a remembered 500x200 \(window.frame)")
+                if arguments.contains("--debug-close-settings") { window.close() }
             }
         }
         // Captures our own settings and first-run windows in light or dark, pane by pane: --debug-settings <dir> <light|dark>

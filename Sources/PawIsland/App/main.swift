@@ -2,6 +2,9 @@ import AppKit
 
 let arguments = CommandLine.arguments
 
+// Info.plist sets it for this app alone: its memory is already set up, and programs it starts do not get it.
+unsetenv("MallocSpaceEfficient")
+
 // Writing to a helper that just died must not kill the app. A handler (not SIG_IGN) is reset on exec,
 // so the Terminal's shell keeps the normal behaviour.
 signal(SIGPIPE) { _ in }
