@@ -1,4 +1,5 @@
 import AppKit
+import PawKit
 import SwiftUI
 
 /// Bars animated by Core Animation, so the app does no per-frame work.
@@ -67,9 +68,9 @@ struct LiveElementView: View {
         case .icon(let name, let tint):
             Image(systemName: name).font(.system(size: 13, weight: .semibold)).foregroundStyle(tint)
         case .level(let value):
-            LevelBar(fraction: value, height: 5).frame(width: LiveContent.width(element))
+            PawLevelBar(value).frame(width: LiveContent.width(element))
         case .text(let text, let tint):
-            Text(text).font(.system(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(tint).lineLimit(1)
+            Text(text).font(.pawControl.monospacedDigit()).foregroundStyle(tint).lineLimit(1)
         case .artwork:
             ArtworkView(media: model.media, side: 21, beside: true)
         case .equalizer:
@@ -83,10 +84,10 @@ struct LiveElementView: View {
                 Equalizer(playing: model.media.notchPlaying, tint: model.media.notchTint).frame(width: 17, height: 14)
             }
         case .ring(let progress, let tint):
-            Ring(progress: progress, tint: tint, line: 2.5).frame(width: 15, height: 15)
+            PawRing(progress, tint: tint, line: 2.5).frame(width: 15, height: 15)
         case .countdown(let item):
             Text(Format.clock(item.remaining(at: model.timers.now).rounded(.up)))
-                .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                .font(.pawControl.monospacedDigit())
         case .dots(let colors):
             HStack(spacing: 6) {
                 ForEach(Array(colors.enumerated()), id: \.offset) { _, c in Circle().fill(c).frame(width: 7, height: 7) }
@@ -129,8 +130,8 @@ struct ClosedContent: View {
             }
             .frame(height: notch.height)
             if let line = content.below {
-                Text(line).font(.system(size: 11.5, weight: .medium)).lineLimit(1)
-                    .foregroundStyle(.white.opacity(0.9))
+                Text(line).font(.pawControl).lineLimit(1)
+                    .foregroundStyle(.white)
                     .padding(.horizontal, 14).frame(height: 22).offset(y: -2)
             }
         }

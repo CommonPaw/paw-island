@@ -1,6 +1,7 @@
 import AVFoundation
 import CoreBluetooth
 import EventKit
+import PawKit
 import ServiceManagement
 import SwiftUI
 
@@ -48,41 +49,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     }
 }
 
-/// A System Settings style row icon: white symbol on a coloured rounded square.
-struct SettingsIcon: View {
-    let symbol: String
-    let color: Color
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 11, weight: .medium))
-            .foregroundStyle(.white)
-            .frame(width: 20, height: 20)
-            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(color.gradient))
-            .accessibilityHidden(true)
-    }
-}
-
-/// A title with a secondary line under it, as in System Settings.
-struct RowTitle: View {
-    let title: String
-    var detail = ""
-
-    init(_ title: String, _ detail: String = "") {
-        self.title = title
-        self.detail = detail
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            if !detail.isEmpty {
-                Text(detail).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-}
-
 private func footer(_ text: String) -> some View {
     Text(text).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
@@ -96,13 +62,6 @@ private func contains<T: Hashable>(_ value: T, _ get: @escaping () -> Set<T>, _ 
     })
 }
 
-private extension View {
-    /// Small switches, right-aligned in grouped forms.
-    func settingsForm() -> some View {
-        formStyle(.grouped).toggleStyle(.switch).controlSize(.small)
-    }
-}
-
 /// One switch per ready-made set.
 private struct SetRows: View {
     @Binding var picked: Set<SetID>
@@ -110,7 +69,7 @@ private struct SetRows: View {
     var body: some View {
         ForEach(SetID.allCases, id: \.self) { set in
             Toggle(isOn: contains(set, { picked }, { picked = $0 })) {
-                RowTitle(set.title, AppID.allCases.filter(set.apps.contains).map(\.title).joined(separator: ", "))
+                PawRowTitle(set.title, AppID.allCases.filter(set.apps.contains).map(\.title).joined(separator: ", "))
             }
         }
     }
@@ -134,7 +93,7 @@ struct FirstRunView: View {
                     .textCase(nil).padding(.bottom, 8)
                 }
             }
-            .settingsForm()
+            .pawSettingsForm()
             Divider()
             HStack {
                 Spacer()
@@ -158,7 +117,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
             List(SettingsPane.allCases, selection: selection) { pane in
-                Label { Text(pane.title) } icon: { SettingsIcon(symbol: pane.symbol, color: pane.color) }
+                Label { Text(pane.title) } icon: { PawSettingsIcon(pane.symbol, color: pane.color) }
                     .tag(pane)
             }
             .frame(minWidth: 215)
@@ -220,11 +179,11 @@ private struct GeneralSettings: View {
             }
             Section {
                 LabeledContent { Button("Quit") { NSApp.terminate(nil) }.accessibilityLabel("Quit Paw Island") } label: {
-                    RowTitle("Quit Paw Island", "Closes the island until you open the app again.")
+                    PawRowTitle("Quit Paw Island", "Closes the island until you open the app again.")
                 }
             }
         }
-        .settingsForm()
+        .pawSettingsForm()
     }
 
     private func setLogin(_ on: Bool) {
@@ -244,9 +203,9 @@ private struct MediaSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle(isOn: app(.nowPlaying)) { RowTitle("Now Playing", "Every player with something playing or paused, each with its own controls.") }
+                Toggle(isOn: app(.nowPlaying)) { PawRowTitle("Now Playing", "Every player with something playing or paused, each with its own controls.") }
                 Toggle(isOn: contains(SignID.music, { model.prefs.signs }, { model.prefs.signs = $0 })) {
-                    RowTitle("Music beside the notch", "Artwork and an equalizer while something plays.")
+                    PawRowTitle("Music beside the notch", "Artwork and an equalizer while something plays.")
                 }
             }
             Section {
@@ -259,7 +218,7 @@ private struct MediaSettings: View {
                 footer("Lyrics are looked up on LRCLIB with the title, artist and length of the song.")
             }
         }
-        .settingsForm()
+        .pawSettingsForm()
     }
 }
 
@@ -270,14 +229,14 @@ private struct AppsSettings: View {
             Section {
                 ForEach(AppID.allCases, id: \.self) { app in
                     Toggle(isOn: contains(app, { model.prefs.apps }, { model.prefs.apps = $0 })) {
-                        Label { Text(app.title) } icon: { SettingsIcon(symbol: app.symbol, color: .gray) }
+                        Label { Text(app.title) } icon: { PawSettingsIcon(app.symbol, color: .gray) }
                     }
                 }
             } footer: {
                 footer("An app that is off does nothing and has no tab.")
             }
         }
-        .settingsForm()
+        .pawSettingsForm()
     }
 }
 
@@ -292,7 +251,7 @@ private struct NotchSettings: View {
             if model.on(.focus) && !FocusMonitor.readable {
                 Section {
                     LabeledContent { Button("Open Settings…") { openSettingsPane("com.apple.preference.security?Privacy_AllFiles") } } label: {
-                        RowTitle("Focus needs Full Disk Access", "Allow it, then reopen Paw Island.")
+                        PawRowTitle("Focus needs Full Disk Access", "Allow it, then reopen Paw Island.")
                     }
                 }
             }
@@ -309,7 +268,7 @@ private struct NotchSettings: View {
             }
             Section {
                 Toggle(isOn: Binding(get: { model.prefs.hideMusicDuringVideo }, set: { model.prefs.hideMusicDuringVideo = $0 })) {
-                    RowTitle("Hide music during videos", "While a film or video is on screen, nothing about it moves beside the notch.")
+                    PawRowTitle("Hide music during videos", "While a film or video is on screen, nothing about it moves beside the notch.")
                 }
             }
             Section {
@@ -318,7 +277,7 @@ private struct NotchSettings: View {
                 }
                 if !trusted {
                     LabeledContent { Button("Allow Access…") { MenuWatcher.requestAccess() } } label: {
-                        RowTitle("Accessibility", "Needed to measure the menus of the app in front.")
+                        PawRowTitle("Accessibility", "Needed to measure the menus of the app in front.")
                     }
                 }
             } header: {
@@ -328,7 +287,7 @@ private struct NotchSettings: View {
                        : "Without Accessibility only the status items on the right are taken into account, so long menu bars may be covered.")
             }
         }
-        .settingsForm()
+        .pawSettingsForm()
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in trusted = MenuWatcher.trusted }
     }
 
@@ -401,7 +360,7 @@ private struct SetsSettings: View {
                 }
             }
         }
-        .settingsForm()
+        .pawSettingsForm()
         .onAppear { picked = model.prefs.sets }
     }
 }
@@ -416,7 +375,7 @@ private struct AISettings: View {
             Section {
                 ForEach(AITool.allCases, id: \.self) { tool in
                     Toggle(isOn: contains(tool, { model.prefs.aiTools }, { model.prefs.aiTools = $0 })) {
-                        Label { RowTitle(tool.title, state(tool) + "\n" + tool.source) } icon: { SettingsIcon(symbol: tool.symbol, color: .gray) }
+                        Label { PawRowTitle(tool.title, state(tool) + "\n" + tool.source) } icon: { PawSettingsIcon(tool.symbol, color: .gray) }
                     }
                 }
             } header: {
@@ -435,14 +394,14 @@ private struct AISettings: View {
                             connected = ClaudeConnector.standard.isConnected
                         }
                     } label: {
-                        RowTitle("Terminal status line", connected ? "Connected" : "Not connected")
+                        PawRowTitle("Terminal status line", connected ? "Connected" : "Not connected")
                     }
                 } footer: {
                     footer(message.isEmpty ? "Optional. The AI Usage tab asks Claude Code for your limits by itself; the status line also updates them after each reply in a terminal. Connecting backs up ~/.claude/settings.json, adds a small script that keeps those numbers and then runs your previous status line unchanged." : message)
                 }
             }
         }
-        .settingsForm()
+        .pawSettingsForm()
         .onAppear { if model.prefs.aiTools.contains(.claude) { connected = ClaudeConnector.standard.isConnected } }
         .onChange(of: model.prefs.aiTools) { if model.prefs.aiTools.contains(.claude) { connected = ClaudeConnector.standard.isConnected } }
     }
@@ -482,7 +441,7 @@ private struct PermissionSettings: View {
                 footer("Nothing is asked for until you press Allow or use the feature.")
             }
         }
-        .settingsForm()
+        .pawSettingsForm()
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in tick += 1 }
     }
 
@@ -523,7 +482,7 @@ private struct PermissionSettings: View {
                 .accessibilityLabel("\(asks ? "Allow" : "Open Settings for") \(name)")
             }
         } label: {
-            RowTitle(name, use)
+            PawRowTitle(name, use)
         }
     }
 }
@@ -544,6 +503,6 @@ private struct AboutSettings: View {
                 LabeledContent("Lyrics", value: "LRCLIB")
             }
         }
-        .settingsForm()
+        .pawSettingsForm()
     }
 }

@@ -113,7 +113,7 @@ enum Snapshot {
         composed("timer-done") { model.timers.finished = TimerItem(seconds: 300) }
         composed("download") { model.downloads.demo() }
         composed("meeting") { model.calendar.imminent = model.calendar.events.first { $0.title == "Design review" } }
-        composed("charging") { model.signs.momentary = Sign(left: [.icon("bolt.fill", .islandGreen)], right: [.text("82%", .islandGreen)]) }
+        composed("charging") { model.signs.momentary = Sign(left: [.icon("bolt.fill", .positive)], right: [.text("82%", .positive)]) }
         composed("device") { model.signs.momentary = Sign(left: [.icon("airpodspro", .white)], right: [.text("79%", .white)]) }
         composed("lyrics-line") { model.media.isLive = true; model.lyrics.underNotchLine = "Where the evening never really ends" }
 

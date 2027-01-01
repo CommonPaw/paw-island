@@ -1,3 +1,4 @@
+import PawKit
 import SwiftUI
 
 struct TerminalPanel: View {
@@ -7,21 +8,21 @@ struct TerminalPanel: View {
         let service = model.terminal
         HStack(alignment: .top, spacing: 8) {
             ZStack(alignment: .bottomTrailing) {
-                RoundedRectangle(cornerRadius: 12).fill(Color(white: 0.085))
+                RoundedRectangle(cornerRadius: PawRadius.card, style: .continuous).fill(Color(white: 0.085))
                 Group {
                     if model.isDemo { DemoTerminal() } else { TerminalHost(service: service) }
                 }
                 .padding(.horizontal, 10).padding(.vertical, 7)
                 if !service.hasKeyboard && !model.isDemo {
-                    Text("Click to type").font(.system(size: 10.5, weight: .semibold))
+                    Text("Click to type").font(.pawCaptionStrong)
                         .padding(.horizontal, 9).padding(.vertical, 4)
-                        .background(Capsule().fill(.white.opacity(0.14)))
+                        .background(Capsule().fill(Color.fill))
                         .padding(8)
                         .allowsHitTesting(false)
                 }
             }
             CircleButton(symbol: service.pinned ? "pin.fill" : "pin", help: service.pinned ? "Unpin" : "Keep open",
-                         fill: .white.opacity(service.pinned ? 0.9 : 0.11), tint: service.pinned ? .black : .white) {
+                         kind: service.pinned ? .primary : .standard) {
                 service.pinned.toggle()
             }
         }
@@ -64,13 +65,13 @@ struct DemoTerminal: View {
             out(" 6 files changed, 412 insertions(+)")
             prompt("~/Projects/site", "")
         }
-        .font(.system(size: 11.5, design: .monospaced))
+        .font(.pawMono)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private func prompt(_ dir: String, _ command: String) -> some View {
-        Text("\(Text(dir).foregroundStyle(Color(hex: 0x8AB4F8))) \(Text("%").foregroundStyle(Color.islandGreen)) \(command)")
+        Text("\(Text(dir).foregroundStyle(Color.accentInk)) \(Text("%").foregroundStyle(Color.positive)) \(command)")
     }
     private func out(_ s: String) -> some View { Text(s).foregroundStyle(Color.dim) }
-    private func ok(_ s: String) -> some View { Text("\(Text("✓").foregroundStyle(Color.islandGreen)) \(s)") }
+    private func ok(_ s: String) -> some View { Text("\(Text("✓").foregroundStyle(Color.positive)) \(s)") }
 }

@@ -1,3 +1,4 @@
+import PawKit
 import SwiftUI
 
 struct ArtworkView: View {
@@ -13,8 +14,8 @@ struct ArtworkView: View {
             if let image {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
-                Color.white.opacity(0.1)
-                Image(systemName: "music.note").font(.system(size: side * 0.35)).foregroundStyle(.white.opacity(0.45))
+                Color.fill
+                Image(systemName: "music.note").font(.system(size: side * 0.35)).foregroundStyle(Color.dim)
             }
         }
         .frame(width: side, height: side)
@@ -96,7 +97,7 @@ struct Scrubber: View {
                 if showTimes { time(Format.clock(position)) }
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(.white.opacity(0.15))
+                        Capsule().fill(Color.track)
                         Capsule().fill(.white).frame(width: geo.size.width * fraction)
                     }
                     .frame(height: showTimes ? 4 : 3)
@@ -122,7 +123,7 @@ struct Scrubber: View {
     }
 
     private func time(_ text: String) -> some View {
-        Text(text).font(.system(size: 11).monospacedDigit()).foregroundStyle(Color.dim)
+        Text(text).font(.pawDetail.monospacedDigit()).foregroundStyle(Color.dim)
     }
 }
 
@@ -139,8 +140,8 @@ struct NowPlayingPanel: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(track.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                            Text(track.artist).font(.system(size: 12.5)).foregroundStyle(Color.dim).lineLimit(1)
+                            Text(track.title).font(.pawTitle).lineLimit(1)
+                            Text(track.artist).font(.pawDetail).foregroundStyle(Color.dim).lineLimit(1)
                         }
                         Spacer(minLength: 12)
                         if !listed, let icon = m.appIcon {
@@ -188,23 +189,23 @@ struct PlayerList: View {
                             if let art = player.artwork {
                                 Image(nsImage: art).resizable().aspectRatio(contentMode: .fill)
                             } else {
-                                ZStack { Color.white.opacity(0.1); Image(systemName: "music.note").font(.system(size: 11)).foregroundStyle(.white.opacity(0.5)) }
+                                ZStack { Color.fill; Image(systemName: "music.note").font(.system(size: 11)).foregroundStyle(Color.dim) }
                             }
                         }
                         .frame(width: 30, height: 30)
-                        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: PawRadius.small, style: .continuous))
                         if let icon = player.appIcon {
                             Image(nsImage: icon).resizable().frame(width: 14, height: 14).offset(x: 4, y: 3)
                         }
                     }
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(player.track.title).font(.system(size: 11.5, weight: .semibold)).lineLimit(1)
+                        Text(player.track.title).font(.pawControl).lineLimit(1)
                         Text(player.track.artist.isEmpty ? player.appName : player.track.artist)
-                            .font(.system(size: 10)).foregroundStyle(Color.dim).lineLimit(1)
+                            .font(.pawCaption).foregroundStyle(Color.dim).lineLimit(1)
                     }
                     Spacer(minLength: 2)
                     if player.track.playing {
-                        Image(systemName: "speaker.wave.2.fill").font(.system(size: 9)).foregroundStyle(.white.opacity(0.6))
+                        Image(systemName: "speaker.wave.2.fill").font(.system(size: 9)).foregroundStyle(Color.dim)
                     }
                 }
                 .contentShape(Rectangle())
@@ -216,6 +217,6 @@ struct PlayerList: View {
                           label: "\(player.track.playing ? "Pause" : "Play") \(player.appName)", size: 11) { media.togglePlay(player.id) }
         }
         .padding(.leading, 6).padding(.vertical, 4).padding(.trailing, 2)
-        .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(selected ? 0.14 : 0.05)))
+        .background(RoundedRectangle(cornerRadius: PawRadius.control, style: .continuous).fill(selected ? Color.fillSelected : .card))
     }
 }

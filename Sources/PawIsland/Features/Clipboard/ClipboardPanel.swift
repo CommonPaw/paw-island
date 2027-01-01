@@ -1,3 +1,4 @@
+import PawKit
 import SwiftUI
 
 struct ClipboardPanel: View {
@@ -15,12 +16,12 @@ struct ClipboardPanel: View {
                     KeyTextField(text: $query, placeholder: "Search")
                 }
                 .padding(.horizontal, 8).frame(width: 172, height: 24)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.card))
+                .background(RoundedRectangle(cornerRadius: PawRadius.control, style: .continuous).fill(Color.card))
                 Spacer()
                 Text(service.paused ? "Paused · \(items.count) items" : "\(items.count) \(items.count == 1 ? "item" : "items")")
-                    .font(.system(size: 11.5)).foregroundStyle(Color.dim)
-                CircleButton(symbol: service.paused ? "play.fill" : "pause.fill", help: service.paused ? "Resume" : "Pause", size: 22) { service.togglePause() }
-                CircleButton(symbol: "trash", help: "Clear history (pins stay)", size: 22) { service.clear() }
+                    .font(.pawDetail).foregroundStyle(Color.dim)
+                CircleButton(symbol: service.paused ? "play.fill" : "pause.fill", help: service.paused ? "Resume" : "Pause", size: .small) { service.togglePause() }
+                CircleButton(symbol: "trash", help: "Clear history (pins stay)", size: .small) { service.clear() }
             }
             if items.isEmpty {
                 EmptyState(symbol: "doc.on.clipboard", title: query.isEmpty ? "Nothing copied yet" : "No matches",
@@ -44,30 +45,30 @@ struct ClipboardPanel: View {
                     else { Image(systemName: item.symbol).font(.system(size: 11.5)) }
                 }
                 .frame(width: 24, height: 24)
-                .background(RoundedRectangle(cornerRadius: 6).fill(.white.opacity(0.1)))
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .background(RoundedRectangle(cornerRadius: PawRadius.small, style: .continuous).fill(Color.fill))
+                .clipShape(RoundedRectangle(cornerRadius: PawRadius.small, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title(item)).font(.system(size: 11.5, weight: .medium)).lineLimit(1)
-                    Text("\(item.app) · \(item.kindName)").font(.system(size: 10)).foregroundStyle(Color.dim).lineLimit(1)
+                    Text(title(item)).font(.pawControl).lineLimit(1)
+                    Text("\(item.app) · \(item.kindName)").font(.pawCaption).foregroundStyle(Color.dim).lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 Group {
                     if hovered == item.id { Color.clear }
                     else if item.pinned { Image(systemName: "pin.fill").font(.system(size: 9)) }
-                    else { Text(age(item.date)).font(.system(size: 10)) }
+                    else { Text(age(item.date)).font(.pawCaption) }
                 }
                 .foregroundStyle(Color.dim)
                 .frame(minWidth: 20, alignment: .trailing)
             }
             .padding(.horizontal, 8).frame(height: 33)
-            .background(RoundedRectangle(cornerRadius: 9).fill(Color.card))
+            .background(RoundedRectangle(cornerRadius: PawRadius.control, style: .continuous).fill(Color.card))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
         .help("Click to copy")
         .overlay(alignment: .trailing) {
             if hovered == item.id {
-                CircleButton(symbol: item.pinned ? "pin.slash.fill" : "pin.fill", help: item.pinned ? "Unpin" : "Pin", size: 20) {
+                CircleButton(symbol: item.pinned ? "pin.slash.fill" : "pin.fill", help: item.pinned ? "Unpin" : "Pin", size: .small) {
                     model.clipboard.togglePin(item)
                 }
                 .padding(.trailing, 6)

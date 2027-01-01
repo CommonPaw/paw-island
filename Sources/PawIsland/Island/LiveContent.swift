@@ -28,7 +28,7 @@ struct LiveContent: Equatable {
         }
     }
 
-    private static let textFont = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
+    private static let textFont = NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .semibold)  // Font.pawControl
 
     /// A running percentage gets the room of the widest one, so that the island keeps its size while it counts.
     static func steady(_ text: String) -> String {
@@ -58,10 +58,10 @@ struct LiveContent: Equatable {
             return content
         }
         if timerOn, let done = model.timers.finished {
-            content.left = [.icon("timer", .islandOrange)]
-            content.right = [.text(done.total >= 60 ? "Time’s up" : "Done", .islandOrange)]
+            content.left = [.icon("timer", .warning)]
+            content.right = [.text(done.total >= 60 ? "Time’s up" : "Done", .warning)]
         } else if timerOn, let t = model.timers.soonest, !t.paused, t.remaining(at: model.timers.now) <= 10 {
-            content.left = [.ring(t.progress(at: model.timers.now), .islandOrange)]
+            content.left = [.ring(t.progress(at: model.timers.now), .warning)]
             content.right = [.countdown(t)]
         } else {
             for kind in model.prefs.liveOrder {
@@ -80,9 +80,9 @@ struct LiveContent: Equatable {
 
         var dots: [Color] = []
         var icons: [LiveElement] = []
-        if signs.cameraOn { dots.append(.islandGreen); icons.append(.icon("video.fill", .white.opacity(0.6))) }
-        if signs.micOn { dots.append(.islandOrange); icons.append(.icon("mic.fill", .white.opacity(0.6))) }
-        if signs.recording { dots.append(.red); icons.append(.icon("record.circle", .white.opacity(0.6))) }
+        if signs.cameraOn { dots.append(.positive); icons.append(.icon("video.fill", .dim)) }
+        if signs.micOn { dots.append(.warning); icons.append(.icon("mic.fill", .dim)) }
+        if signs.recording { dots.append(.critical); icons.append(.icon("record.circle", .dim)) }
         if !dots.isEmpty {
             if content.left.isEmpty { content.left = icons }
             content.right.append(.dots(dots))
@@ -99,7 +99,7 @@ struct LiveContent: Equatable {
         switch kind {
         case .download where model.on(.download):
             guard let d = model.downloads.active.first else { return nil }
-            return (d.fraction.map { [.ring($0, .islandBlue)] } ?? [.icon("arrow.down.circle", .islandBlue)],
+            return (d.fraction.map { [.ring($0, .accentInk)] } ?? [.icon("arrow.down.circle", .accentInk)],
                     [.text(d.fraction.map { "\(Int($0 * 100))%" } ?? Format.bytes(d.completed), .white)])
         case .meeting where model.on(.meeting):
             guard let e = model.calendar.imminent else { return nil }
@@ -107,7 +107,7 @@ struct LiveContent: Equatable {
             return ([.icon("calendar", Color(nsColor: e.color))], [.text(minutes > 0 ? "\(minutes) min" : "Now", .white)])
         case .timer where model.on(.timer):
             guard let t = model.timers.soonest else { return nil }
-            return ([.ring(t.progress(at: model.timers.now), t.paused ? .dim : .islandOrange)], [.countdown(t)])
+            return ([.ring(t.progress(at: model.timers.now), t.paused ? .dim : .warning)], [.countdown(t)])
         case .music where model.on(.music) && !hidesMusic(model) && model.media.isLive && model.media.track != nil:
             return ([.artwork], [.equalizer])
         default:

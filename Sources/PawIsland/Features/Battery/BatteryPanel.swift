@@ -1,3 +1,4 @@
+import PawKit
 import SwiftUI
 
 struct BatteryGlyph: View {
@@ -5,10 +6,10 @@ struct BatteryGlyph: View {
     var width: CGFloat
 
     var tint: Color {
-        if state.charging || state.pluggedIn { return .islandGreen }
-        if state.percent <= 10 { return .islandRed }
-        if state.percent <= 20 || state.lowPower { return .islandYellow }
-        return .islandGreen
+        if state.charging || state.pluggedIn { return .positive }
+        if state.percent <= 10 { return .critical }
+        if state.percent <= 20 || state.lowPower { return .caution }
+        return .positive
     }
 
     var body: some View {
@@ -26,7 +27,7 @@ struct BatteryGlyph: View {
                 }
             }
             .frame(width: width, height: height)
-            RoundedRectangle(cornerRadius: 1).fill(.white.opacity(0.4)).frame(width: width * 0.04, height: height * 0.35)
+            RoundedRectangle(cornerRadius: 1).fill(Color.dim).frame(width: width * 0.04, height: height * 0.35)
         }
         .accessibilityElement()
         .accessibilityLabel("Battery \(state.percent) percent")
@@ -44,9 +45,9 @@ struct BatteryPanel: View {
             HStack(spacing: 18) {
                 BatteryGlyph(state: s, width: 58)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("\(s.percent)%").font(.system(size: 36, weight: .semibold, design: .rounded))
-                    Text(s.status).font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(s.charging || s.pluggedIn ? Color.islandGreen : Color.dim)
+                    Text("\(s.percent)%").font(.pawDisplay)
+                    Text(s.status).font(.pawControl)
+                        .foregroundStyle(s.charging || s.pluggedIn ? Color.positive : Color.dim)
                 }
                 Spacer()
                 VStack(spacing: 6) {
@@ -74,13 +75,13 @@ struct BatteryPanel: View {
     private func row(_ symbol: String, _ title: String, _ value: String, chevron: Bool = false) -> some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).font(.system(size: 11)).foregroundStyle(Color.dim).frame(width: 14)
-            Text(title).font(.system(size: 11.5)).foregroundStyle(Color.dim)
+            Text(title).font(.pawDetail).foregroundStyle(Color.dim)
             Spacer()
-            Text(value).font(.system(size: 11.5, weight: .semibold))
+            Text(value).font(.pawControl)
             if chevron { Image(systemName: "chevron.right").font(.system(size: 8, weight: .bold)).foregroundStyle(Color.dim) }
         }
         .padding(.horizontal, 10).frame(height: 26)
-        .background(RoundedRectangle(cornerRadius: 9).fill(Color.card))
+        .background(RoundedRectangle(cornerRadius: PawRadius.control, style: .continuous).fill(Color.card))
         .contentShape(Rectangle())
     }
 }

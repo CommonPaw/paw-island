@@ -1,0 +1,15 @@
+{
+  "originHash" : "791df1405869d619c56e99a4acafa2ae3bca8db337e347b76b0cc308e41aaf07",
+  "pins" : [
+    {
+      "identity" : "paw-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/CommonPaw/paw-kit.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "239238963f74b1f273b44ff8b56cdba27fe30955"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -43,7 +43,7 @@ final class TerminalService: NSObject, LocalProcessTerminalViewDelegate {
     private func makeView() -> IslandTerminalView {
         let terminal = IslandTerminalView(frame: NSRect(x: 0, y: 0, width: 680, height: 230))
         terminal.processDelegate = self
-        terminal.font = .monospacedSystemFont(ofSize: 11.5, weight: .regular)
+        terminal.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
         terminal.nativeBackgroundColor = NSColor(white: 0.085, alpha: 1)
         terminal.nativeForegroundColor = NSColor(white: 0.9, alpha: 1)
         terminal.caretColor = NSColor(white: 0.8, alpha: 1)

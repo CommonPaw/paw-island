@@ -74,6 +74,9 @@ Lyrics are the one thing looked up online: title, artist and duration go to [LRC
 
 ## Development
 
+The look comes from [PawKit](https://github.com/CommonPaw/paw-kit), the design system shared by the CommonPaw tools. To try a change
+to both, run `swift package edit paw-kit --path ../paw-kit`.
+
 The executable inside the app takes `--selftest` (logic tests) and `--snapshot <folder>` (renders every panel with demo
 data). Set `PAWISLAND_DATA_DIR` to keep test runs away from your own data.
 

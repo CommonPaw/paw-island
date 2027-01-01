@@ -1,3 +1,4 @@
+import PawKit
 import SwiftUI
 
 struct HomePanel: View {
@@ -7,7 +8,7 @@ struct HomePanel: View {
     var body: some View {
         HStack(spacing: 0) {
             player.frame(width: 306, alignment: .leading)
-            Rectangle().fill(.white.opacity(0.12)).frame(width: 1, height: 136)
+            Rectangle().fill(Color.track).frame(width: 1, height: 136)
             week.frame(maxWidth: .infinity).padding(.leading, 17)
         }
         .padding(.leading, 18).padding(.trailing, 18).padding(.bottom, 12).padding(.top, 2)
@@ -20,8 +21,8 @@ struct HomePanel: View {
                 ArtworkView(media: media, side: 83, glow: true)
                     .onTapGesture { if model.has(.nowPlaying) { select(.nowPlaying) } }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(track.title).font(.system(size: 13.5, weight: .semibold)).lineLimit(1)
-                    Text(track.artist).font(.system(size: 12)).foregroundStyle(Color.dim).lineLimit(1)
+                    Text(track.title).font(.pawHeadline).lineLimit(1)
+                    Text(track.artist).font(.pawDetail).foregroundStyle(Color.dim).lineLimit(1)
                     Scrubber(media: media, showTimes: false, interactive: false).padding(.top, 5)
                     TransportControls(media: media, size: 14, spacing: 12).offset(x: -5).padding(.top, 1)
                 }
@@ -31,8 +32,8 @@ struct HomePanel: View {
             HStack(spacing: 15) {
                 ArtworkView(media: media, side: 83)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Nothing playing").font(.system(size: 13.5, weight: .semibold))
-                    Text("Music from any player").font(.system(size: 12)).foregroundStyle(Color.dim)
+                    Text("Nothing playing").font(.pawHeadline)
+                    Text("Music from any player").font(.pawDetail).foregroundStyle(Color.dim)
                 }
             }
         }
@@ -43,12 +44,12 @@ struct HomePanel: View {
             HStack(spacing: 0) {
                 strip
                 if model.battery.state.present {
-                    Rectangle().fill(.white.opacity(0.12)).frame(width: 1, height: 35).padding(.horizontal, 8)
+                    Rectangle().fill(Color.track).frame(width: 1, height: 35).padding(.horizontal, 8)
                     Button { if model.has(.battery) { select(.battery) } } label: {
                         VStack(spacing: 6) {
                             BatteryGlyph(state: model.battery.state, width: 25)
-                            Text("\(model.battery.state.percent)%").font(.system(size: 12.5, weight: .semibold))
-                                .foregroundStyle(model.battery.state.pluggedIn ? Color.islandGreen : .white)
+                            Text("\(model.battery.state.percent)%").font(.pawHeadline)
+                                .foregroundStyle(model.battery.state.pluggedIn ? Color.positive : .white)
                         }
                         .frame(width: 46)
                         .contentShape(Rectangle())
@@ -70,10 +71,10 @@ struct HomePanel: View {
                 let day = cal.date(byAdding: .day, value: offset, to: start)!
                 let isToday = cal.isDate(day, inSameDayAs: today)
                 VStack(spacing: 3) {
-                    Text(names[offset]).font(.system(size: 8.5, weight: .bold)).foregroundStyle(isToday ? Color.white : Color.dim)
-                    Text("\(cal.component(.day, from: day))").font(.system(size: 13, weight: .semibold))
+                    Text(names[offset]).font(.pawCaptionStrong).foregroundStyle(isToday ? Color.white : Color.dim)
+                    Text("\(cal.component(.day, from: day))").font(.pawHeadline)
                         .frame(width: 24, height: 24)
-                        .background(Circle().fill(isToday ? Color.islandBlue : .clear))
+                        .background(Circle().fill(isToday ? Color.accent : .clear))
                     HStack(spacing: 2) {
                         ForEach(Array(colors(on: day).enumerated()), id: \.offset) { _, color in
                             Circle().fill(Color(nsColor: color)).frame(width: 3, height: 3)
@@ -101,15 +102,15 @@ struct HomePanel: View {
             let now = model.isDemo ? service.now : Date()
             let event = service.events.first { !$0.allDay && $0.end > now }
             HStack(spacing: 10) {
-                Capsule().fill(event.map { Color(nsColor: $0.color) } ?? Color.white.opacity(0.2)).frame(width: 3, height: 26)
+                Capsule().fill(event.map { Color(nsColor: $0.color) } ?? Color.track).frame(width: 3, height: 26)
                 VStack(alignment: .leading, spacing: 1) {
                     if let event {
-                        Text(event.title).font(.system(size: 11.5, weight: .semibold)).lineLimit(1)
-                        Text("\(event.status(now: now)) · \(Format.time(event.start))").font(.system(size: 9.5)).foregroundStyle(Color.dim)
+                        Text(event.title).font(.pawControl).lineLimit(1)
+                        Text("\(event.status(now: now)) · \(Format.time(event.start))").font(.pawCaption).foregroundStyle(Color.dim)
                     } else {
-                        Text(service.authorized ? "Nothing coming up" : "Calendar").font(.system(size: 11.5, weight: .semibold))
+                        Text(service.authorized ? "Nothing coming up" : "Calendar").font(.pawControl)
                         Text(service.authorized ? "Your week is clear" : service.denied ? "Access is off" : "Show your next event here")
-                            .font(.system(size: 9.5)).foregroundStyle(Color.dim)
+                            .font(.pawCaption).foregroundStyle(Color.dim)
                     }
                 }
                 Spacer()
@@ -117,7 +118,7 @@ struct HomePanel: View {
                 else if !service.authorized { PillButton(title: service.denied ? "Settings" : "Allow") { service.requestAccess() } }
             }
             .padding(.horizontal, 9).frame(height: 38)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.card))
+            .background(RoundedRectangle(cornerRadius: PawRadius.control, style: .continuous).fill(Color.card))
             .contentShape(Rectangle())
             .onTapGesture { if model.has(.upNext) { select(.upNext) } }
         }

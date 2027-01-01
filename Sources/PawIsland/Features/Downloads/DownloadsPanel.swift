@@ -1,4 +1,5 @@
 import AppKit
+import PawKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -20,9 +21,9 @@ struct DownloadsPanel: View {
                     ForEach(service.active) { row($0) }
                     if !service.recent.isEmpty {
                         HStack {
-                            Text("Recently finished").font(.system(size: 10, weight: .semibold)).foregroundStyle(Color.dim)
+                            Text("Recently finished").font(.pawCaptionStrong).foregroundStyle(Color.dim)
                             Spacer()
-                            Button("Clear") { service.clearRecent() }.buttonStyle(PressStyle()).font(.system(size: 10)).foregroundStyle(Color.dim)
+                            Button("Clear") { service.clearRecent() }.buttonStyle(PressStyle()).font(.pawCaption).foregroundStyle(Color.dim)
                         }
                         .padding(.top, 4)
                         ForEach(service.recent) { row($0) }
@@ -37,24 +38,24 @@ struct DownloadsPanel: View {
     private func row(_ item: DownloadItem) -> some View {
         HStack(spacing: 14) {
             Image(systemName: "doc.text").font(.system(size: 22, weight: .light))
-                .foregroundStyle(.white.opacity(0.85)).frame(width: 24)
+                .foregroundStyle(.white).frame(width: 24)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(item.name).font(.system(size: 12, weight: .semibold)).lineLimit(1).truncationMode(.middle)
+                    Text(item.name).font(.pawControl).lineLimit(1).truncationMode(.middle)
                     Spacer()
                     if let f = item.fraction, !item.finished {
-                        Text("\(Int(f * 100))%").font(.system(size: 12).monospacedDigit()).foregroundStyle(Color.dim)
+                        Text("\(Int(f * 100))%").font(.pawDetail.monospacedDigit()).foregroundStyle(Color.dim)
                     }
                 }
-                if !item.finished { LevelBar(fraction: item.fraction ?? 0, tint: .islandBlue) }
-                Text(item.detail).font(.system(size: 10.5)).foregroundStyle(Color.dim)
+                if !item.finished { PawLevelBar(item.fraction ?? 0, tint: .accentInk) }
+                Text(item.detail).font(.pawDetail).foregroundStyle(Color.dim)
             }
             if item.finished {
-                CircleButton(symbol: "folder", help: "Show in Finder", size: 21) {
+                CircleButton(symbol: "folder", help: "Show in Finder", size: .small) {
                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.id)])
                 }
             } else if item.cancellable {
-                CircleButton(symbol: "xmark", help: "Cancel download", size: 21) { model.downloads.cancel(item) }
+                CircleButton(symbol: "xmark", help: "Cancel download", size: .small) { model.downloads.cancel(item) }
             } else {
                 Color.clear.frame(width: 21, height: 21)
             }

@@ -1,3 +1,4 @@
+import PawKit
 import SwiftUI
 
 enum UpNextScope: String, CaseIterable { case next = "Next", day = "Day", week = "Week" }
@@ -7,7 +8,7 @@ struct JoinButton: View {
     var title = "Join"
 
     var body: some View {
-        PillButton(symbol: "video.fill", title: title, fill: .islandBlue, help: "Join call") {
+        PillButton(symbol: "video.fill", title: title, kind: .primary, help: "Join call") {
             NSWorkspace.shared.open(url)
         }
     }
@@ -41,10 +42,10 @@ struct UpNextPanel: View {
                     HStack(spacing: 2) {
                         ForEach(UpNextScope.allCases, id: \.self) { s in
                             Button { scope = s } label: {
-                                Text(s.rawValue).font(.system(size: 11, weight: .semibold))
+                                Text(s.rawValue).font(.pawControl)
                                     .foregroundStyle(scope == s ? Color.white : Color.dim)
                                     .frame(width: 42, height: 20)
-                                    .background(Capsule().fill(.white.opacity(scope == s ? 0.18 : 0)))
+                                    .background(Capsule().fill(scope == s ? Color.fillSelected : .clear))
                                     .contentShape(Capsule())
                             }
                             .buttonStyle(PressStyle())
@@ -69,9 +70,9 @@ struct UpNextPanel: View {
                 HStack(spacing: 12) {
                     Capsule().fill(Color(nsColor: event.color)).frame(width: 3, height: 49)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(event.status(now: now).uppercased()).font(.system(size: 10, weight: .bold)).foregroundStyle(Color(hex: 0x6FA2FF))
-                        Text(event.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                        Text("\(event.range) · \(event.calendar)").font(.system(size: 11.5)).foregroundStyle(Color.dim).lineLimit(1)
+                        Text(event.status(now: now).uppercased()).font(.pawCaptionStrong).foregroundStyle(Color.accentInk)
+                        Text(event.title).font(.pawTitle).lineLimit(1)
+                        Text("\(event.range) · \(event.calendar)").font(.pawDetail).foregroundStyle(Color.dim).lineLimit(1)
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 7) {
@@ -102,15 +103,15 @@ struct UpNextPanel: View {
                         HStack(spacing: 9) {
                             Capsule().fill(Color(nsColor: event.color)).frame(width: 3, height: 22)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(event.title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                                Text(event.title).font(.pawControl).lineLimit(1)
                                 Text("\(showDay ? day(event.start) + " · " : "")\(event.range) · \(event.calendar)")
-                                    .font(.system(size: 10)).foregroundStyle(Color.dim).lineLimit(1)
+                                    .font(.pawCaption).foregroundStyle(Color.dim).lineLimit(1)
                             }
                             Spacer()
                             if let url = event.join { JoinButton(url: url) }
                         }
                         .padding(.horizontal, 9).frame(height: 36)
-                        .background(RoundedRectangle(cornerRadius: 9).fill(Color.card))
+                        .background(RoundedRectangle(cornerRadius: PawRadius.control, style: .continuous).fill(Color.card))
                     }
                 }
             }

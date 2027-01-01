@@ -1,4 +1,5 @@
 import AppKit
+import PawKit
 import SwiftUI
 
 struct NotchGeometry: Equatable {
@@ -157,7 +158,7 @@ final class IslandController: @unchecked Sendable {
         let wings = geometry.notch.width + live.wing * 2 + flare * 2
         var width = wings
         if let line = live.below {
-            let text = (line as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11.5, weight: .medium)]).width
+            let text = (line as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11.5, weight: .semibold)]).width
             width = max(wings, min(520, ceil(text) + 36) + flare * 2)
         }
         func stacked() -> (size: CGSize, flare: CGFloat, radius: CGFloat, live: LiveContent) {
@@ -333,7 +334,7 @@ final class IslandController: @unchecked Sendable {
         panel.releaseKeyboard()
         let order = AppID.allCases
         state.direction = (order.firstIndex(of: tab) ?? 0) > (order.firstIndex(of: state.tab) ?? 0) ? 1 : -1
-        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : IslandMetrics.tabSwitch) { state.tab = tab }
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : PawMotion.move) { state.tab = tab }
         model.visibleTab = tab
         model.prefs.lastTab = tab
         relayout(animated: true)

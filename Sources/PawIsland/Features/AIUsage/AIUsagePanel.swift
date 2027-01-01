@@ -1,3 +1,4 @@
+import PawKit
 import SwiftUI
 
 struct AIUsagePanel: View {
@@ -35,7 +36,7 @@ struct AIUsagePanel: View {
     }
 
     private func arrow(_ symbol: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button { withAnimation(.smooth(duration: 0.3)) { action() } } label: {
+        Button { withAnimation(PawMotion.move) { action() } } label: {
             Image(systemName: symbol).font(.system(size: 11, weight: .bold))
                 .frame(width: 14).frame(maxHeight: .infinity).contentShape(Rectangle())
         }
@@ -69,13 +70,13 @@ struct AIUsagePanel: View {
             HStack(spacing: 6) {
                 Image(systemName: tool.symbol).font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(tool == .claude ? Color(hex: 0xE0916C) : .white)
-                Text(tool.title).font(.system(size: 12, weight: .semibold))
+                Text(tool.title).font(.pawControl)
                 if let plan = snapshot.plan {
-                    Text(plan).font(.system(size: 9.5, weight: .semibold))
-                        .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(.white.opacity(0.13)))
+                    Text(plan).font(.pawCaptionStrong)
+                        .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(Color.fill))
                 }
                 Spacer()
-                if let updated = snapshot.updated { Text(Format.ago(updated)).font(.system(size: 10)).foregroundStyle(Color.dim) }
+                if let updated = snapshot.updated { Text(Format.ago(updated)).font(.pawCaption).foregroundStyle(Color.dim) }
             }
             .padding(.bottom, 2)
             ForEach(snapshot.windows.prefix(2), id: \.label) { window in bar(window) }
@@ -84,7 +85,7 @@ struct AIUsagePanel: View {
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.card))
+        .background(RoundedRectangle(cornerRadius: PawRadius.card, style: .continuous).fill(Color.card))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(tool.title)
     }
@@ -93,14 +94,14 @@ struct AIUsagePanel: View {
         let high = (window.percent ?? 0) >= 80
         return VStack(alignment: .leading, spacing: 3) {
             HStack {
-                Text(window.label).font(.system(size: 11, weight: .medium))
+                Text(window.label).font(.pawDetail)
                 Spacer()
                 Text(window.percent.map { "\(Int($0.rounded()))%" } ?? "—")
-                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(high ? Color.islandOrange : .white)
+                    .font(.pawControl.monospacedDigit())
+                    .foregroundStyle(high ? Color.warning : .white)
             }
-            LevelBar(fraction: (window.percent ?? 0) / 100, tint: high ? .islandOrange : .white)
-            Text(window.resetText()).font(.system(size: 9.5)).foregroundStyle(Color.dim)
+            PawLevelBar((window.percent ?? 0) / 100, tint: high ? .warning : .white)
+            Text(window.resetText()).font(.pawCaption).foregroundStyle(Color.dim)
         }
     }
 
@@ -165,21 +166,21 @@ struct AIUsagePanel: View {
 
     private func row(_ text: String, _ button: String, _ help: String, action: @escaping () -> Void) -> some View {
         HStack {
-            Text(text).lineLimit(3).font(.system(size: 9.5)).foregroundStyle(Color.dim)
+            Text(text).lineLimit(3).font(.pawCaption).foregroundStyle(Color.dim)
             Spacer()
-            PillButton(title: button, fill: .islandBlue, help: help, action: action)
+            PillButton(title: button, kind: .primary, help: help, action: action)
         }
     }
 
     private func count(_ label: String, _ value: Int, _ cost: Double = 0) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(UsageParsing.tokenText(value)).font(.system(size: 22, weight: .semibold, design: .rounded))
-            Text(label).font(.system(size: 10)).foregroundStyle(Color.dim)
-            if cost > 0 { Text(String(format: "$%.2f", cost)).font(.system(size: 10, weight: .semibold).monospacedDigit()) }
+            Text(UsageParsing.tokenText(value)).font(.pawMetric)
+            Text(label).font(.pawCaption).foregroundStyle(Color.dim)
+            if cost > 0 { Text(String(format: "$%.2f", cost)).font(.pawCaptionStrong.monospacedDigit()) }
         }
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).font(.system(size: 10.5)).foregroundStyle(Color.dim)
+        Text(text).font(.pawDetail).foregroundStyle(Color.dim)
     }
 }

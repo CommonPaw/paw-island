@@ -1,3 +1,4 @@
+import PawKit
 import SwiftUI
 
 struct TimerPanel: View {
@@ -31,7 +32,7 @@ struct TimerPanel: View {
     }
 
     private var newButton: some View {
-        CircleButton(symbol: "plus", help: "New timer", size: 22) { adding = true }
+        CircleButton(symbol: "plus", help: "New timer", size: .small) { adding = true }
     }
 
     private var picker: some View {
@@ -40,11 +41,11 @@ struct TimerPanel: View {
                 ForEach(presets, id: \.self) { minutes in
                     Button { start(Double(minutes * 60)) } label: {
                         VStack(spacing: 0) {
-                            Text("\(minutes)").font(.system(size: 19, weight: .semibold, design: .rounded))
-                            Text("min").font(.system(size: 10)).foregroundStyle(Color.dim)
+                            Text("\(minutes)").font(.pawMetric)
+                            Text("min").font(.pawCaption).foregroundStyle(Color.dim)
                         }
                         .frame(maxWidth: .infinity).frame(height: 54)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(Color.card))
+                        .background(RoundedRectangle(cornerRadius: PawRadius.card, style: .continuous).fill(Color.card))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle())
@@ -57,8 +58,8 @@ struct TimerPanel: View {
                 }
                 .padding(.horizontal, 10).frame(width: 230, height: 28)
                 .background(Capsule().fill(Color.card))
-                PillButton(symbol: "play.fill", title: "Start", fill: .islandOrange, text: .black, action: startCustom)
-                    .opacity(TimerItem.parseDuration(custom) == nil ? 0.4 : 1)
+                PillButton(symbol: "play.fill", title: "Start", kind: .primary, action: startCustom)
+                    .disabled(TimerItem.parseDuration(custom) == nil)
                 if adding && !model.timers.items.isEmpty {
                     PillButton(title: "Back") { adding = false }
                 }
@@ -76,14 +77,14 @@ struct TimerPanel: View {
         adding = false
     }
 
-    private func controls(_ item: TimerItem, size: CGFloat) -> some View {
+    private func controls(_ item: TimerItem, main: Bool) -> some View {
         HStack(spacing: 10) {
             PillButton(title: "+1 min") { model.timers.update(item.id) { $0.add(60) } }
             CircleButton(symbol: item.paused ? "play.fill" : "pause.fill", help: item.paused ? "Resume" : "Pause",
-                         size: size, fill: .white, tint: .black) {
+                         size: main ? .large : .regular, kind: main ? .primary : .standard) {
                 model.timers.update(item.id) { item.paused ? $0.resume() : $0.pause() }
             }
-            CircleButton(symbol: "xmark", help: "Cancel", size: size * 0.84) { model.timers.cancel(item.id) }
+            CircleButton(symbol: "xmark", help: "Cancel") { model.timers.cancel(item.id) }
         }
     }
 
@@ -95,36 +96,36 @@ struct TimerPanel: View {
         let now = model.timers.now
         return HStack(spacing: 18) {
             ZStack {
-                Ring(progress: item.progress(at: now), tint: .islandOrange, line: 6)
+                PawRing(item.progress(at: now), tint: .warning, line: 6)
                 Image(systemName: "timer").font(.system(size: 20, weight: .medium))
             }
             .frame(width: 78, height: 78)
             VStack(alignment: .leading, spacing: 0) {
-                Text(item.name).font(.system(size: 11.5)).foregroundStyle(Color.dim)
+                Text(item.name).font(.pawDetail).foregroundStyle(Color.dim)
                 Text(Format.clock(item.remaining(at: now).rounded(.up)))
-                    .font(.system(size: 36, weight: .semibold, design: .rounded).monospacedDigit())
-                Text(subtitle(item)).font(.system(size: 11)).foregroundStyle(Color.dim)
+                    .font(.pawDisplay.monospacedDigit())
+                Text(subtitle(item)).font(.pawDetail).foregroundStyle(Color.dim)
             }
             Spacer()
-            controls(item, size: 37)
+            controls(item, main: true)
         }
     }
 
     private func row(_ item: TimerItem) -> some View {
         let now = model.timers.now
         return HStack(spacing: 12) {
-            Ring(progress: item.progress(at: now), tint: .islandOrange, line: 3.5).frame(width: 30, height: 30)
+            PawRing(item.progress(at: now), tint: .warning, line: 3.5).frame(width: 30, height: 30)
             Text(Format.clock(item.remaining(at: now).rounded(.up)))
-                .font(.system(size: 20, weight: .semibold, design: .rounded).monospacedDigit())
+                .font(.pawMetric.monospacedDigit())
                 .frame(width: 80, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.name).font(.system(size: 12, weight: .medium))
-                Text(subtitle(item)).font(.system(size: 10.5)).foregroundStyle(Color.dim)
+                Text(item.name).font(.pawControl)
+                Text(subtitle(item)).font(.pawDetail).foregroundStyle(Color.dim)
             }
             Spacer()
-            controls(item, size: 27)
+            controls(item, main: false)
         }
         .padding(.horizontal, 10).frame(height: 42)
-        .background(RoundedRectangle(cornerRadius: 11).fill(Color.card))
+        .background(RoundedRectangle(cornerRadius: PawRadius.card, style: .continuous).fill(Color.card))
     }
 }

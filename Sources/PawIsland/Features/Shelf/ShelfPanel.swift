@@ -1,4 +1,5 @@
 import AppKit
+import PawKit
 import Quartz
 import SwiftUI
 
@@ -10,13 +11,13 @@ struct ShelfPanel: View {
         VStack(spacing: 0) {
             if shelf.items.isEmpty {
                 VStack(spacing: 6) {
-                    Image(systemName: "tray.and.arrow.down").font(.system(size: 24)).foregroundStyle(.white.opacity(0.4))
-                    Text("Drop files here").font(.system(size: 13, weight: .semibold))
+                    Image(systemName: "tray.and.arrow.down").font(.system(size: 24)).foregroundStyle(Color.dim)
+                    Text("Drop files here").font(.pawHeadline)
                     Text(shelf.status.isEmpty ? "Drag them to the notch, then drag them out wherever you need them." : shelf.status)
-                        .font(.system(size: 11)).foregroundStyle(Color.dim)
+                        .font(.pawDetail).foregroundStyle(Color.dim)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(RoundedRectangle(cornerRadius: 14).strokeBorder(.white.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
+                .background(RoundedRectangle(cornerRadius: PawRadius.card, style: .continuous).strokeBorder(Color.fillSelected, style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
                 .padding(.horizontal, 18).padding(.bottom, 14).padding(.top, 8)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -40,17 +41,17 @@ struct ShelfPanel: View {
                     Image(systemName: "questionmark.folder").font(.system(size: 26)).foregroundStyle(Color.dim)
                 } else if let image = model.shelf.thumbnails[item.id] {
                     Image(nsImage: image).resizable().aspectRatio(contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                        .clipShape(RoundedRectangle(cornerRadius: PawRadius.small, style: .continuous))
                 } else {
-                    RoundedRectangle(cornerRadius: 6).fill(Color.card)
+                    RoundedRectangle(cornerRadius: PawRadius.small, style: .continuous).fill(Color.card)
                 }
             }
             .frame(width: 46, height: 46)
-            Text(item.name).font(.system(size: 10.5, weight: .medium)).lineLimit(1).truncationMode(.tail)
+            Text(item.name).font(.pawCaptionStrong).lineLimit(1).truncationMode(.tail)
         }
         .padding(.vertical, 6).padding(.horizontal, 4)
         .frame(width: 74)
-        .background(RoundedRectangle(cornerRadius: 9).fill(.white.opacity(selected ? 0.14 : 0)))
+        .background(RoundedRectangle(cornerRadius: PawRadius.control, style: .continuous).fill(selected ? Color.fillSelected : .clear))
         .overlay(DragHandle(item: item, shelf: model.shelf))
         .onAppear { if !model.isDemo { model.shelf.loadThumbnail(item) } }
         .opacity(item.missing ? 0.55 : 1)
@@ -64,7 +65,7 @@ struct ShelfPanel: View {
         let shelf = model.shelf
         return HStack(spacing: 7) {
             Text(shelf.status.isEmpty ? shelf.summary : shelf.status)
-                .font(.system(size: 11.5)).foregroundStyle(Color.dim).lineLimit(1)
+                .font(.pawDetail).foregroundStyle(Color.dim).lineLimit(1)
             Spacer(minLength: 6)
             CircleButton(symbol: "eye", help: "Quick Look") { ShelfActions.shared.quickLook(urls) }
             CircleButton(symbol: "arrow.up.forward.square", help: "Open") { urls.forEach { NSWorkspace.shared.open($0) } }
@@ -86,7 +87,7 @@ struct ShelfPanel: View {
     }
 
     private var urls: [URL] { model.shelf.targetURLs }
-    private var separator: some View { Rectangle().fill(.white.opacity(0.14)).frame(width: 1, height: 18).padding(.horizontal, 2) }
+    private var separator: some View { Rectangle().fill(Color.track).frame(width: 1, height: 18).padding(.horizontal, 2) }
 }
 
 /// Click selects, double-click opens, dragging copies the selection out.

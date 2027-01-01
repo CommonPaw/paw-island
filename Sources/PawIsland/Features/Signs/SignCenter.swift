@@ -26,7 +26,7 @@ struct Sign: Equatable {
         Sign(left: [.icon(symbol, on ? tint : .dim)], right: [.text(on ? "On" : "Off", on ? .white : .dim)])
     }
 
-    static func offline() -> Sign { Sign(left: [.icon("wifi.slash", .islandRed)], right: [.text("Offline", .islandRed)]) }
+    static func offline() -> Sign { Sign(left: [.icon("wifi.slash", .critical)], right: [.text("Offline", .critical)]) }
     static func online(wifi: Bool) -> Sign {
         Sign(left: [.icon(wifi ? "wifi" : "network", .white)], right: [.text(wifi ? "Wi-Fi" : "Online", .white)])
     }

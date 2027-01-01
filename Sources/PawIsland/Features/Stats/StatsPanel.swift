@@ -1,3 +1,4 @@
+import PawKit
 import SwiftUI
 
 /// The line of a sparkline, optionally closed down to the baseline.
@@ -31,7 +32,7 @@ struct Sparkline: View {
     var body: some View {
         let top = max(scaleMax ?? (values.max() ?? 1), 0.000_001)
         ZStack {
-            SparkShape(values: values, top: top, closed: true).fill(.white.opacity(0.17))
+            SparkShape(values: values, top: top, closed: true).fill(Color.fillSelected)
             SparkShape(values: values, top: top).stroke(.white.opacity(0.85), lineWidth: 1.2)
         }
         .accessibilityHidden(true)
@@ -64,8 +65,8 @@ struct StatsPanel: View {
             card("internaldrive", "Disk", "\(s.diskFree / 1_000_000_000)", "GB", "free of \(s.diskTotal / 1_000_000_000) GB", chart: false) {
                 let used = s.diskTotal > 0 ? 1 - Double(s.diskFree) / Double(s.diskTotal) : 0
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("\(Int((used * 100).rounded()))% used").font(.system(size: 10)).foregroundStyle(Color.dim)
-                    LevelBar(fraction: used)
+                    Text("\(Int((used * 100).rounded()))% used").font(.pawCaption).foregroundStyle(Color.dim)
+                    PawLevelBar(used)
                 }
                 .padding(.horizontal, 9).padding(.bottom, 9)
             }
@@ -84,12 +85,12 @@ struct StatsPanel: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     Image(systemName: symbol).font(.system(size: 10))
-                    Text(title).font(.system(size: 11, weight: .medium))
+                    Text(title).font(.pawDetail)
                 }
-                .foregroundStyle(.white.opacity(0.65))
+                .foregroundStyle(Color.dim)
                 HStack(alignment: .lastTextBaseline, spacing: 1) {
-                    Text(value).font(.system(size: 19, weight: .semibold, design: .rounded).monospacedDigit())
-                    Text(unit).font(.system(size: 10, weight: .medium)).foregroundStyle(Color.dim)
+                    Text(value).font(.pawMetric.monospacedDigit())
+                    Text(unit).font(.pawCaptionStrong).foregroundStyle(Color.dim)
                     if !cores.isEmpty {
                         HStack(alignment: .bottom, spacing: 2) {
                             ForEach(Array(cores.enumerated()), id: \.offset) { _, load in
@@ -101,7 +102,7 @@ struct StatsPanel: View {
                         .accessibilityHidden(true)
                     }
                 }
-                Text(detail).font(.system(size: 9.5)).foregroundStyle(Color.dim).lineLimit(1).minimumScaleFactor(0.8)
+                Text(detail).font(.pawCaption).foregroundStyle(Color.dim).lineLimit(1).minimumScaleFactor(0.8)
             }
             .padding(.horizontal, 9).padding(.top, 8)
             Spacer(minLength: 4)
@@ -109,6 +110,6 @@ struct StatsPanel: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.card)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: PawRadius.card, style: .continuous))
     }
 }

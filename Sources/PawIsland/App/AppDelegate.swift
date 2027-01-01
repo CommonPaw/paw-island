@@ -51,12 +51,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let percent = "\(state.percent)%"
             switch event {
             case .pluggedIn where model.on(.charging):
-                model.signs.flash(Sign(left: [.icon("bolt.fill", .islandGreen)], right: [.text(percent, .islandGreen)], activity: .charging), seconds: 2.5)
+                model.signs.flash(Sign(left: [.icon("bolt.fill", .positive)], right: [.text(percent, .positive)], activity: .charging), seconds: 2.5)
             case .unplugged where model.on(.charging):
                 model.signs.flash(Sign(left: [.icon("powerplug", .white)], right: [.text(percent, .white)], activity: .charging), seconds: 2.5)
             case .low(let mark) where model.on(.charging) || model.has(.battery):
-                model.signs.flash(Sign(left: [.icon("battery.25percent", mark <= 10 ? .islandRed : .islandYellow)],
-                                       right: [.text(percent, mark <= 10 ? .islandRed : .islandYellow)]), seconds: 4)
+                model.signs.flash(Sign(left: [.icon("battery.25percent", mark <= 10 ? .critical : .caution)],
+                                       right: [.text(percent, mark <= 10 ? .critical : .caution)]), seconds: 4)
             default: break
             }
         }
@@ -68,7 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         model.downloads.onFinish = { [weak model] _ in
             guard let model, model.on(.download) else { return }
-            model.signs.flash(Sign(left: [.icon("arrow.down.circle.fill", .islandBlue)], right: [.text("Done", .white)]))
+            model.signs.flash(Sign(left: [.icon("arrow.down.circle.fill", .accentInk)], right: [.text("Done", .white)]))
         }
         model.mirror.onRunningChange = { [weak self] in
             guard let self else { return }

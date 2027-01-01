@@ -313,10 +313,10 @@ enum SelfTest {
         model.downloads.demo()
         expect(LiveContent.compose(model).right.first == .text("18%", .white), "download over timer")
         model.signs.momentary = .offline()
-        expect(LiveContent.compose(model).right == [.text("Offline", .islandRed)], "sign pre-empts live")
+        expect(LiveContent.compose(model).right == [.text("Offline", .critical)], "sign pre-empts live")
         model.signs.momentary = nil
         model.signs.micOn = true
-        expect(LiveContent.compose(model).right.last == .dots([.islandOrange]), "mic dot coexists")
+        expect(LiveContent.compose(model).right.last == .dots([.warning]), "mic dot coexists")
         model.signs.micOn = false
         model.downloads.active = []
         model.timers.items = []
@@ -378,7 +378,7 @@ enum SelfTest {
         model.prefs.liveOrder.removeAll { $0 == .music }
         model.prefs.liveOrder.insert(.music, at: 0)
         expect(LiveContent.compose(model).left == [.artwork], "priority: reordering changes what shows")
-        var notice = Sign(left: [.icon("bolt.fill", .islandGreen)], right: [.text("82%", .islandGreen)], activity: .charging)
+        var notice = Sign(left: [.icon("bolt.fill", .positive)], right: [.text("82%", .positive)], activity: .charging)
         model.signs.momentary = notice
         expect(LiveContent.compose(model).left == [.artwork], "priority: a notice ranked below stays hidden")
         model.prefs.liveOrder = SignID.liveOrder([.charging, .music])
@@ -389,10 +389,10 @@ enum SelfTest {
         expect(LiveContent.compose(model).right == notice.right, "priority: momentary signs still pre-empt")
         model.signs.momentary = Sign(left: notice.left, right: notice.right, activity: .device)
         model.timers.finished = TimerItem(seconds: 300)
-        expect(LiveContent.compose(model).right.first == .text("Time’s up", .islandOrange), "priority: Time's up stays on top")
+        expect(LiveContent.compose(model).right.first == .text("Time’s up", .warning), "priority: Time's up stays on top")
         model.signs.momentary = nil
         model.signs.micOn = true
-        expect(LiveContent.compose(model).right.last == .dots([.islandOrange]), "priority: dots coexist")
+        expect(LiveContent.compose(model).right.last == .dots([.warning]), "priority: dots coexist")
         model.signs.micOn = false
         model.timers.finished = nil
         model.timers.items = [TimerItem(seconds: 8)]

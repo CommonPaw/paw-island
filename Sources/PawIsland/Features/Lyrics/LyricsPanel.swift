@@ -1,3 +1,4 @@
+import PawKit
 import SwiftUI
 
 struct LyricsPanel: View {
@@ -10,8 +11,8 @@ struct LyricsPanel: View {
                 VStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
                         ArtworkView(media: media, side: 59)
-                        Text(track.title).font(.system(size: 12.5, weight: .semibold)).lineLimit(1).padding(.top, 9)
-                        Text(track.artist).font(.system(size: 11)).foregroundStyle(Color.dim).lineLimit(1)
+                        Text(track.title).font(.pawHeadline).lineLimit(1).padding(.top, 9)
+                        Text(track.artist).font(.pawDetail).foregroundStyle(Color.dim).lineLimit(1)
                         Spacer(minLength: 0)
                         TransportControls(media: media, size: 13, spacing: 8).offset(x: -5)
                     }
@@ -34,7 +35,7 @@ struct LyricsPanel: View {
                         ForEach(Array(synced.enumerated()), id: \.offset) { index, line in
                             Button { model.media.seek(to: line.time) } label: {
                                 Text(line.text.isEmpty ? "♪" : line.text)
-                                    .font(.system(size: 14.5, weight: .semibold))
+                                    .font(.pawTitle)
                                     .foregroundStyle(.white.opacity(opacity(index)))
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .contentShape(Rectangle())
@@ -52,9 +53,9 @@ struct LyricsPanel: View {
         case .plain(let text):
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Not synced").font(.system(size: 10, weight: .semibold)).foregroundStyle(Color.dim)
+                    Text("Not synced").font(.pawCaptionStrong).foregroundStyle(Color.dim)
                     ForEach(Array(text.enumerated()), id: \.offset) { _, line in
-                        Text(line).font(.system(size: 13)).foregroundStyle(.white.opacity(0.8))
+                        Text(line).font(.pawBody).foregroundStyle(.white)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -69,7 +70,7 @@ struct LyricsPanel: View {
     }
 
     private func message(_ text: String) -> some View {
-        Text(text).font(.system(size: 13)).foregroundStyle(Color.dim)
+        Text(text).font(.pawBody).foregroundStyle(Color.dim)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 

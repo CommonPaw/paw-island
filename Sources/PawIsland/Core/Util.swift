@@ -1,4 +1,5 @@
 import AppKit
+import PawKit
 import SwiftUI
 
 /// Main-queue timer with tolerance; cancels itself when released.
@@ -80,13 +81,23 @@ extension Color {
     init(hex: UInt32) {
         self.init(.sRGB, red: Double((hex >> 16) & 255) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255)
     }
-    static let islandBlue = Color(hex: 0x2F6BE0)
-    static let islandGreen = Color(hex: 0x66D36E)
-    static let islandOrange = Color(hex: 0xF0A23C)
-    static let islandYellow = Color(hex: 0xF5C560)
-    static let islandRed = Color(hex: 0xE5645C)
-    static let card = Color.white.opacity(0.075)
-    static let dim = Color.white.opacity(0.5)
+}
+
+/// PawKit's colors for the island, by name. Everything the app draws is on the island; Settings uses the system's own.
+extension Color {
+    private static let island = PawColors.island
+    static let accent = island.accent
+    static let accentInk = island.accentInk
+    static let positive = island.positive
+    static let caution = island.caution
+    static let warning = island.warning
+    static let critical = island.critical
+    static let card = island.card
+    static let fill = island.fill
+    static let fillSelected = island.fillSelected
+    static let track = island.track
+    /// Secondary text, or main text for someone who asked for more contrast.
+    static var dim: Color { NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast ? island.ink : island.inkDim }
 }
 
 /// Runs a tool and returns its standard output (call off the main thread).

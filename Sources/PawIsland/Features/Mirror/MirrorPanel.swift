@@ -1,4 +1,5 @@
 import AVFoundation
+import PawKit
 import SwiftUI
 
 struct MirrorPanel: View {
@@ -9,16 +10,16 @@ struct MirrorPanel: View {
         HStack(alignment: .top, spacing: 14) {
             preview
                 .frame(width: 184, height: 144)
-                .clipShape(RoundedRectangle(cornerRadius: 13))
-                .animation(.easeOut(duration: 0.25), value: service.preview == nil)
+                .clipShape(RoundedRectangle(cornerRadius: PawRadius.card, style: .continuous))
+                .animation(PawMotion.appear, value: service.preview == nil)
             VStack(alignment: .leading, spacing: 4) {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 3) { ForEach(service.cameras) { row($0) } }
                 }
                 HStack(spacing: 11) {
                     PillButton(symbol: "arrow.triangle.2.circlepath", title: model.prefs.mirrored ? "Mirrored" : "Not mirrored",
-                               fill: model.prefs.mirrored ? .islandBlue : .white.opacity(0.11)) { model.prefs.mirrored.toggle() }
-                    Label("Nothing is recorded", systemImage: "lock.fill").font(.system(size: 11)).foregroundStyle(Color.dim)
+                               kind: model.prefs.mirrored ? .primary : .standard) { model.prefs.mirrored.toggle() }
+                    Label("Nothing is recorded", systemImage: "lock.fill").font(.pawDetail).foregroundStyle(Color.dim)
                 }
             }
             .frame(height: 144)
@@ -38,7 +39,7 @@ struct MirrorPanel: View {
                     Ellipse().fill(Color(hex: 0x2A231E)).frame(width: 116, height: 80)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).offset(y: 24)
-                Text("Demo").font(.system(size: 9, weight: .semibold)).padding(.horizontal, 6).padding(.vertical, 2)
+                Text("Demo").font(.pawCaptionStrong).padding(.horizontal, 6).padding(.vertical, 2)
                     .background(Capsule().fill(.black.opacity(0.5))).padding(6)
             }
         } else if let layer = service.preview {
@@ -48,11 +49,11 @@ struct MirrorPanel: View {
         } else if service.authorization != .authorized {
             VStack(spacing: 7) {
                 Image(systemName: "web.camera").font(.system(size: 20)).foregroundStyle(Color.dim)
-                PillButton(title: service.authorization == .notDetermined ? "Allow Camera" : "Open Settings", fill: .islandBlue) { service.requestAccess() }
+                PillButton(title: service.authorization == .notDetermined ? "Allow Camera" : "Open Settings", kind: .primary) { service.requestAccess() }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.card)
         } else {
-            Text("No camera").font(.system(size: 11)).foregroundStyle(Color.dim)
+            Text("No camera").font(.pawDetail).foregroundStyle(Color.dim)
                 .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.card)
         }
     }
@@ -65,13 +66,13 @@ struct MirrorPanel: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: camera.symbol).font(.system(size: 11)).frame(width: 16)
-                Text(camera.name).font(.system(size: 11.5, weight: .semibold)).lineLimit(1)
+                Text(camera.name).font(.pawControl).lineLimit(1)
                 Spacer()
                 if selected { Image(systemName: "checkmark").font(.system(size: 9.5, weight: .bold)) }
             }
             .foregroundStyle(selected ? Color.white : Color.dim)
             .padding(.horizontal, 10).frame(height: 25)
-            .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(selected ? 0.1 : 0)))
+            .background(RoundedRectangle(cornerRadius: PawRadius.control, style: .continuous).fill(selected ? Color.fillSelected : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())

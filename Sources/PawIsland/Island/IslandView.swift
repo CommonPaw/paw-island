@@ -1,5 +1,6 @@
-import SwiftUI
 import Observation
+import PawKit
+import SwiftUI
 
 @Observable
 final class IslandState {
@@ -19,7 +20,6 @@ enum IslandMetrics {
     static let openWidth: CGFloat = 800
     static let openFlare: CGFloat = 19
     static let openRadius: CGFloat = 24
-    static let tabSwitch = Animation.spring(response: 0.34, dampingFraction: 0.86)
 
     static func openSize(_ tab: AppID) -> CGSize {
         CGSize(width: openWidth, height: tab == .terminal ? 310 : 200)
@@ -49,7 +49,6 @@ struct IslandView: View {
     var body: some View {
         let shape = IslandShape(flare: state.flare, radius: state.radius)
         ZStack(alignment: .top) {
-            Color.black
             if state.isOpen {
                 open
                     .frame(width: IslandMetrics.openWidth, height: IslandMetrics.openSize(state.tab).height, alignment: .top)
@@ -61,6 +60,7 @@ struct IslandView: View {
             }
         }
         .frame(width: state.size.width, height: state.size.height, alignment: .top)
+        .pawIsland()
         .clipShape(shape)
         .contentShape(shape)
         .onTapGesture { if !state.isOpen { actions.tap() } }
@@ -71,8 +71,6 @@ struct IslandView: View {
             Button("Quit Paw Island") { NSApp.terminate(nil) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .foregroundStyle(.white)
-        .environment(\.colorScheme, .dark)
         .ignoresSafeArea()
     }
 
@@ -97,8 +95,8 @@ struct IslandView: View {
     private var switching: AnyTransition {
         let slide = AnyTransition.offset(x: reduceMotion ? 0 : state.direction * 36)
         return .asymmetric(
-            insertion: slide.animation(IslandMetrics.tabSwitch).combined(with: .opacity.animation(.easeOut(duration: 0.2).delay(0.05))),
-            removal: .opacity.animation(.easeOut(duration: 0.11)))
+            insertion: slide.animation(PawMotion.move).combined(with: .opacity.animation(PawMotion.appear.delay(0.05))),
+            removal: .opacity.animation(PawMotion.leave))
     }
 
     @ViewBuilder private var panel: some View {
@@ -158,7 +156,7 @@ struct TabStrip: View {
             Image(systemName: "gearshape")
                 .font(.system(size: 10.5, weight: .medium))
                 .opacity(0.5)
-                .frame(width: pitch, height: 21)
+                .frame(width: pitch, height: PawSize.tab)
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -173,12 +171,11 @@ struct TabStrip: View {
                     Image(systemName: app.symbol)
                         .symbolRenderingMode(.monochrome)
                         .font(.system(size: 10.5, weight: selected == app ? .bold : .medium))
-                        .foregroundStyle(.white)
-                        .opacity(selected == app ? 1 : 0.5)
-                        .frame(width: min(25, pitch), height: 21)
+                        .opacity(selected == app ? 1 : 0.5)  // some symbols ignore a translucent color
+                        .frame(width: min(25, pitch), height: PawSize.tab)
                         .background {
                             if selected == app {
-                                Capsule().fill(.white.opacity(0.17)).matchedGeometryEffect(id: "selected", in: highlight)
+                                Capsule().fill(Color.fillSelected).matchedGeometryEffect(id: "selected", in: highlight)
                             }
                         }
                         .frame(width: pitch)
